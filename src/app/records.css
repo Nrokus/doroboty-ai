@@ -337,3 +337,83 @@
   border-radius: 10px;
   background: var(--gui-canvas);
 }
+
+/* Contribution sentence (employer only): prepared scenario data, see docs/tasks/contribution-sentence.md.
+   Plain rows without boxes, like the surrounding record text: the candidate's own part is in ink,
+   the team's part is muted. */
+.contribution {
+  margin-top: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contribution-split {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid #d8d5d1;
+}
+.contribution-split > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid #d8d5d1;
+}
+.contribution-split dt {
+  color: var(--gui-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.contribution-split dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.contribution-team dd {
+  color: var(--gui-text-muted);
+}
+.contribution-quote {
+  margin: 12px 0 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--gui-text);
+}
+.contribution-quote p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.contribution-quote footer,
+.contribution-empty {
+  color: var(--gui-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.contribution-empty {
+  margin-bottom: 0;
+}
+.contribution-block {
+  margin-bottom: 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #d8d5d1;
+}
+.contribution-block .contribution {
+  margin-top: 0;
+}
+.contribution-block .record-caption {
+  margin-top: 12px;
+}
+.record-reading .contribution-block .record-caption,
+.record-reading .contribution-block .contribution-empty {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.contribution-mark {
+  padding: 2px 0;
+  background: var(--gui-match-yellow);
+  color: var(--gui-text);
+}
+@media (max-width: 600px) {
+  .contribution-split > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

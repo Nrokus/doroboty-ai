@@ -52,6 +52,17 @@ Keep actual available transitions from `nextStages`. Notes append only on succes
 
 Validate keyboard tabs/focus, note retention, local PDF snapshot identity, custom/long imported content, terminal states, mobile order, role omissions and persistence. Run the project gate and compare real screenshots against the selected composition and source foundations. Test results do not establish human design acceptance.
 
+## ContributionSentence
+
+Owner: src/features/prototype/contribution.tsx; styles: src/app/records.css. Task: docs/tasks/contribution-sentence.md.
+
+| Prop         | Contract                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| contribution | The application's optional prepared value: `found` (own, team, quote), `none`, or absent.    |
+| showQuote    | Boolean, default false. No caller sets it now; the record marks the quote inside the answer. |
+
+Employer-only reading aid about the candidate's role in the project described in the application. It renders prepared scenario data and never derives a split from free text. `found` renders a two-row definition list between hairline rules, without boxes: “Wkład własny” in ink text, “Wkład zespołu” in muted text; an empty team part reads “nie opisano w odpowiedzi.” `none` and absent each render their own explicit muted statement. The labels carry the difference, not color. `splitAtQuote` lets ApplicationRecord mark the supporting sentences in the answer with the existing host yellow fact color; the record caption states that the sentence is a prepared example and that Match Score is unchanged. Rows stack below 600px. Do not show it to candidates, sort by it, or present it as a model result.
+
 ## MatchScore
 
 Owner: src/features/prototype/match-score.tsx; host styles: src/app/poster-people.css; host tokens: tokens.css. `score` is a validated domain percentage (integer 0–100). Reuse this noninteractive pill in both role lists/details and employer header metadata. The percentage remains visible text; color is supplementary. Preserve the existing band boundaries: 0–39 red (#ff6b79), 40–59 orange (#ffb15c), 60–79 yellow (#ffe45b), 80–100 vivid green (#00c853). All fills use ink text for contrast. Measured ink/fill contrast in the implementation task was 6.45:1 red, 9.89:1 orange, 13.95:1 yellow and 7.94:1 green; recheck after token changes. These dedicated host fact colors do not replace error/success action palettes or change the original kit. Do not implement a second score renderer or reuse an unrelated pink status tag. The underlying scenario score and summary remain unchanged.

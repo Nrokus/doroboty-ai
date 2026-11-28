@@ -104,6 +104,20 @@ export const nextStages: Record<Stage, Stage[]> = {
   withdrawn: [],
   hired: [],
 };
+/**
+ * Prepared sentence about the candidate's role in the project described in the answer.
+ * It is scenario data, not a model result. Absent means that no analysis was prepared.
+ */
+export const contributionSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("found"),
+    own: shortText,
+    team: z.string().trim().max(200),
+    quote: text.min(5),
+  }),
+  z.object({ status: z.literal("none") }),
+]);
+export type Contribution = z.infer<typeof contributionSchema>;
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -117,6 +131,7 @@ const applicationSchema = z.object({
   generatedAnswer: text,
   score: z.number().int().min(0).max(100),
   summary: text,
+  contribution: contributionSchema.optional(),
   stage: z.enum(stages),
   events: z
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
@@ -170,6 +185,8 @@ export const stateSchema = z
       )
         problem("Invalid application reference");
       keys.add(key);
+      if (a.contribution?.status === "found" && !a.answer.includes(a.contribution.quote))
+        problem("Contribution quote is not part of the answer");
       if (a.events[0]?.stage !== "submitted" || a.events.at(-1)?.stage !== a.stage)
         problem("Invalid application history");
       for (let i = 1; i < a.events.length; i++) {

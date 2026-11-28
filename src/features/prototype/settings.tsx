@@ -16,8 +16,8 @@ export function downloadText(name: string, text: string, type = "application/jso
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function SettingsPage() {
-  const { state, reset, importState, original } = usePrototype();
-  const [pending, setPending] = useState<"reset" | "import" | null>(null);
+  const { state, reset, importState, loadContributionScenario, original } = usePrototype();
+  const [pending, setPending] = useState<"reset" | "import" | "scenario" | null>(null);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -41,6 +41,9 @@ export function SettingsPage() {
     if (pending === "reset") {
       reset();
       setMessage("Przywrócono scenariusz początkowy.");
+    } else if (pending === "scenario") {
+      loadContributionScenario();
+      setMessage("Wczytano scenariusz „Zdanie o wkładzie”. Wybierz osobę: Karolina Wiśniewska.");
     } else if (importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
     }
@@ -83,6 +86,17 @@ export function SettingsPage() {
             </Button>
           )}
         </div>
+        <div>
+          <h3>Scenariusz „Zdanie o wkładzie”</h3>
+          <p>
+            Wczytuje przygotowany zestaw: cztery aplikacje na ofertę AI Product Manager w BrightLabs
+            z podobnym Match Score. Zdania „Wkład własny / Wkład zespołu” są przygotowane ręcznie,
+            nie tworzy ich model AI. Wczytanie zastępuje lokalne zmiany.
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => setPending("scenario")}>
+            Wczytaj scenariusz „Zdanie o wkładzie”
+          </Button>
+        </div>
         <Button variant="destructive" onClick={() => setPending("reset")}>
           Resetuj scenariusz
         </Button>
@@ -96,8 +110,9 @@ export function SettingsPage() {
       <section className="prototype-panel prototype-form mt-6">
         <h2>O prototypie</h2>
         <p>
-          Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
-          przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
+          Wybór osoby zastępuje logowanie. Propozycje AI, Match Score, podsumowania i zdania o
+          wkładzie odtwarzają przygotowany scenariusz; nie oceniają kompetencji. Używaj
+          przykładowych danych i CV.
         </p>
       </section>
       <ConfirmDialog
@@ -105,9 +120,15 @@ export function SettingsPage() {
         onOpenChange={(v) => {
           if (!v) setPending(null);
         }}
-        title={pending === "reset" ? "Zresetować scenariusz?" : "Zastąpić dane scenariusza?"}
+        title={
+          pending === "reset"
+            ? "Zresetować scenariusz?"
+            : pending === "scenario"
+              ? "Wczytać scenariusz „Zdanie o wkładzie”?"
+              : "Zastąpić dane scenariusza?"
+        }
         description="Ta operacja zastąpi lokalne zmiany. Możesz najpierw wyeksportować dane."
-        label={pending === "reset" ? "Resetuj" : "Importuj"}
+        label={pending === "reset" ? "Resetuj" : pending === "scenario" ? "Wczytaj" : "Importuj"}
         pending={false}
         onConfirm={confirm}
       />

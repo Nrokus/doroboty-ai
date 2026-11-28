@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
+import { ContributionSentence, splitAtQuote } from "./contribution";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { stageLabels, type Application, type Stage } from "./model";
@@ -24,7 +25,15 @@ export function ApplicationRecord({
 }: {
   application: Pick<
     Application,
-    "candidateId" | "candidateName" | "jobTitle" | "stage" | "answer" | "cv" | "score" | "summary"
+    | "candidateId"
+    | "candidateName"
+    | "jobTitle"
+    | "stage"
+    | "answer"
+    | "cv"
+    | "score"
+    | "summary"
+    | "contribution"
   >;
   companyName: string;
   audience: "candidate" | "employer";
@@ -37,6 +46,8 @@ export function ApplicationRecord({
   const title = candidate ? application.jobTitle : application.candidateName;
   const context = candidate ? application.candidateName : application.jobTitle;
   const submitted = history[0];
+  // The contribution sentence is an employer-only reading aid; candidates never see it.
+  const marked = candidate ? null : splitAtQuote(application.answer, application.contribution);
   return (
     <article className="recruiting-record">
       <header className="recruiting-header">
@@ -73,8 +84,27 @@ export function ApplicationRecord({
               label: "Odpowiedź",
               content: (
                 <>
+                  {!candidate && (
+                    <section className="contribution-block" aria-labelledby="contribution-heading">
+                      <h3 id="contribution-heading">Rola w opisanym projekcie</h3>
+                      <ContributionSentence contribution={application.contribution} />
+                      <p className="record-caption">
+                        Przygotowany przykład, a nie wynik modelu AI. Dotyczy projektu opisanego w
+                        tej aplikacji. Match Score pozostaje bez zmian.
+                        {marked ? " Zdania źródłowe są zaznaczone w odpowiedzi poniżej." : ""}
+                      </p>
+                    </section>
+                  )}
                   <h3>Przesłana aplikacja</h3>
-                  <p>{application.answer}</p>
+                  {marked ? (
+                    <p>
+                      {marked.before}
+                      <mark className="contribution-mark">{marked.quote}</mark>
+                      {marked.after}
+                    </p>
+                  ) : (
+                    <p>{application.answer}</p>
+                  )}
                 </>
               ),
             },
