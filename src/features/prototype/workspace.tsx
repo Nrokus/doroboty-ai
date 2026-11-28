@@ -13,6 +13,7 @@ import { usePrototype } from "./store";
 import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGTH } from "./model";
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
+import { NO_CAPTURE } from "@/lib/analytics";
 import { ContributionSentence } from "./contribution";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
@@ -45,7 +46,7 @@ export function PersonPicker() {
       </p>
       <div className="grid gap-5 sm:grid-cols-2">
         {people.map((person) => (
-          <article key={person.id} className="prototype-panel">
+          <article key={person.id} className={`prototype-panel ${NO_CAPTURE}`}>
             <h2 className="text-xl">{person.name}</h2>
             <p className="my-4 text-muted-foreground">{person.headline}</p>
             <Button
@@ -175,13 +176,13 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
         {preview ? person.name : "Twój profil"}
       </PageTitle>
       {preview ? (
-        <div className="prototype-panel space-y-4">
+        <div className={`prototype-panel space-y-4 ${NO_CAPTURE}`}>
           <h2>{person.headline}</h2>
           <p>{person.location}</p>
           <p>{person.bio}</p>
         </div>
       ) : (
-        <form onSubmit={save} className="prototype-panel prototype-form">
+        <form onSubmit={save} className={`prototype-panel prototype-form ${NO_CAPTURE}`}>
           <Field label="Imię i nazwisko">
             <Input name="name" required maxLength={200} defaultValue={person.name} />
           </Field>
@@ -304,7 +305,7 @@ export function ApplyPage() {
         <form
           noValidate
           onSubmit={submit}
-          className="record-sheet application-form"
+          className={`record-sheet application-form ${NO_CAPTURE}`}
           aria-labelledby="application-form-title"
         >
           <header className="application-form-intro">
@@ -437,7 +438,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       <div className="mt-6 space-y-4">
         {applications.length ? (
           applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
+            <article className={`prototype-panel ${NO_CAPTURE}`} key={a.id}>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <Link

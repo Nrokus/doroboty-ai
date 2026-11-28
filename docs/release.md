@@ -1,6 +1,6 @@
 # Release runbook (Vercel, course demo)
 
-Scope: the static prototype built from `dist/` and published on Vercel (Hobby plan) for AIPH3 course participants, the instructor and a few testers. All data is synthetic and stays in each visitor's browser (localStorage). There is no server, database, account or external runtime service. Readiness report: [production-readiness.html](production-readiness.html).
+Scope: the static prototype built from `dist/` and published on Vercel (Hobby plan) for AIPH3 course participants, the instructor and a few testers. All data is synthetic and stays in each visitor's browser (localStorage). There is no server, database or account; the only external runtime service is optional PostHog analytics in production. Readiness report: [production-readiness.html](production-readiness.html).
 
 Owner and incident contact: the project owner, reachable through the course channel. Share the demo link together with that channel so testers know where to report problems.
 
@@ -27,8 +27,17 @@ Record the date, URL, deployment ID and the result in the readiness report.
 ## Finding errors
 
 - Build and deployment failures: Vercel dashboard → project → Deployments → the deployment → Build Logs.
-- The app sends no telemetry by design (no external runtime requests). Runtime problems come from tester reports through the course channel; ask for the URL, steps, browser and a screenshot, never personal data.
+- Runtime problems come from tester reports through the course channel; ask for the URL, steps, browser and a screenshot, never personal data. PostHog (below) shows page views and clicks only; it does not collect errors or recordings.
 - A tester's broken local data is recoverable on the settings page: download the previous save, import a valid export or reset the scenario.
+
+## Analytics (PostHog)
+
+Production only. Vercel → project → Settings → Environment Variables, environment Production:
+
+- `VITE_POSTHOG_KEY`: the PostHog project API key (`phc_…`, a public client key).
+- `VITE_POSTHOG_HOST`: `https://eu.i.posthog.com`.
+
+Vite reads them at build time, so redeploy after any change. Without them the build sends nothing. Check in PostHog → Activity → Live: `$pageview` per visited route and `$autocapture` for link/button clicks. Privacy limits are described in FEATURES.md SYS-03 and on `/#/polityka-prywatnosci`. To turn analytics off, delete the variables and redeploy.
 
 ## Rolling back
 

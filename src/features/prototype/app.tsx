@@ -1,4 +1,6 @@
-import { HashRouter, Routes, Route, Navigate } from "react-router";
+import { useEffect } from "react";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router";
+import { trackPageview } from "@/lib/analytics";
 import { PrototypeProvider } from "./store";
 import { Shell, NotFound } from "./shell";
 import HomePage from "./home";
@@ -147,10 +149,16 @@ function AppRoutes() {
     </Routes>
   );
 }
+function RoutePageviews() {
+  const { pathname } = useLocation();
+  useEffect(() => trackPageview(pathname), [pathname]);
+  return null;
+}
 export function App() {
   return (
     <PrototypeProvider>
       <HashRouter>
+        <RoutePageviews />
         <AppRoutes />
       </HashRouter>
     </PrototypeProvider>

@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { BackLink } from "@/components/back-link";
+import { NO_CAPTURE } from "@/lib/analytics";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
 import { ContributionSentence, splitAtQuote } from "./contribution";
@@ -49,7 +50,7 @@ export function ApplicationRecord({
   // The contribution sentence is an employer-only reading aid; candidates never see it.
   const marked = candidate ? null : splitAtQuote(application.answer, application.contribution);
   return (
-    <article className="recruiting-record">
+    <article className={`recruiting-record ${NO_CAPTURE}`}>
       <header className="recruiting-header">
         <nav aria-label="Ścieżka nawigacji" className="record-breadcrumb">
           <BackLink to={candidate ? "/app/aplikacje" : "/app/kandydaci"}>

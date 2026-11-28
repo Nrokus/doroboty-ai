@@ -16,6 +16,7 @@ import { currentPerson, jobSchema } from "./model";
 import { usePrototype } from "./store";
 import { Field } from "./workspace";
 import { Empty, NotFound, PageTitle } from "./shell";
+import { NO_CAPTURE } from "@/lib/analytics";
 
 export function EmployerJobs() {
   const { state } = usePrototype();
@@ -138,7 +139,7 @@ export function EmployerJobEditor() {
   return (
     <>
       <PageTitle>{existing ? "Edytuj ofertę" : "Nowa oferta"}</PageTitle>
-      <form className="prototype-form" onSubmit={publish}>
+      <form className={`prototype-form ${NO_CAPTURE}`} onSubmit={publish}>
         <Field label="Nazwa stanowiska">
           <Input
             required
@@ -292,7 +293,7 @@ export function CompanyEditor() {
   return (
     <>
       <PageTitle>Twoja organizacja</PageTitle>
-      <form className="prototype-panel prototype-form" onSubmit={save}>
+      <form className={`prototype-panel prototype-form ${NO_CAPTURE}`} onSubmit={save}>
         <Field label="Nazwa firmy">
           <Input name="name" required maxLength={200} defaultValue={company.name} />
         </Field>

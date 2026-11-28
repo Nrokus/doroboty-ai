@@ -4,6 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
+import { analyticsEnabled } from "@/lib/analytics";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -149,6 +150,14 @@ export function PrivacyPage() {
           ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
           scenariusz, w tym notatki.
         </p>
+        {analyticsEnabled && (
+          <p>
+            Ta opublikowana wersja wysyła do PostHoga (serwery w UE) anonimowe informacje o
+            odwiedzonych podstronach i kliknięciach w przyciski oraz linki. Nie wysyła wpisanych
+            treści, odpowiedzi, notatek, CV ani danych profilu i nie zapisuje ciasteczek; każda
+            wizyta ma nowy, losowy identyfikator. Nagrywanie sesji jest wyłączone.
+          </p>
+        )}
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
