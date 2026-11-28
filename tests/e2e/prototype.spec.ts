@@ -167,6 +167,27 @@ test("another company cannot see or change a candidate application", async ({ pa
   await page.goto("/#/app/kandydaci/application-example");
   await expect(page.getByRole("heading", { name: "Nie znaleziono strony" })).toBeVisible();
 });
+test("a second open tab adopts saved changes instead of overwriting them", async ({ context }) => {
+  const employer = await context.newPage();
+  const candidate = await context.newPage();
+  await choose(employer, "Karolina Wiśniewska");
+  await employer.goto("/#/app/kandydaci");
+  await application(candidate);
+  await expect(candidate.getByText("Aplikacja została wysłana.", { exact: false })).toBeVisible();
+  // The employer tab was open before the submission and sees it without a reload.
+  await employer.getByRole("link", { name: "Anna Kowalska", exact: true }).click();
+  await employer.getByRole("button", { name: "W przeglądzie", exact: true }).click();
+  const saved = await employer.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key)!),
+    STORAGE_KEY,
+  );
+  expect(saved.applications).toHaveLength(2);
+  expect(saved.applications.at(-1)).toMatchObject({ candidateName: "Anna Kowalska" });
+  // Each tab keeps its own selected person.
+  await candidate.goto("/#/app/aplikacje");
+  await candidate.getByRole("link", { name: "AI Product Manager", exact: true }).click();
+  await expect(candidate.locator(".record-stage")).toHaveText("W przeglądzie");
+});
 test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await application(page);
   await page.getByRole("link", { name: "AI Product Manager", exact: true }).click();

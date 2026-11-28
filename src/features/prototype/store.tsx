@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { initialState, transition, type Action, type State } from "./model";
 import { contributionScenario } from "./scenario";
-import { parseState, readState, saveState, type StoragePort } from "./storage";
+import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -54,6 +54,29 @@ function useStore() {
   }
   useEffect(() => {
     document.documentElement.classList.remove("dark");
+  }, []);
+  // Every save writes the whole state, so a tab must adopt what another tab saved before its
+  // own next save; otherwise it would silently overwrite that tab's changes. The tab keeps its
+  // own selected person while that person still exists.
+  useEffect(() => {
+    function adopt(event: StorageEvent) {
+      if (event.key !== STORAGE_KEY || event.newValue === null) return;
+      let next: State;
+      try {
+        next = parseState(event.newValue);
+      } catch {
+        return; // An unreadable value from another tab never replaces this tab's state.
+      }
+      const own = latest.current.activePersonId;
+      if (own !== null && next.people.some((x) => x.id === own))
+        next = { ...next, activePersonId: own };
+      latest.current = next;
+      setState(next);
+      setIssue("");
+      setBlocked(false);
+    }
+    window.addEventListener("storage", adopt);
+    return () => window.removeEventListener("storage", adopt);
   }, []);
   return {
     state,
