@@ -13,6 +13,7 @@ See a production page view and a click in PostHog (EU project). The project had 
 - No cookies or browser storage (memory persistence), no session recording, surveys, flags, remote config or remote scripts (`module.no-external`).
 - Private areas are marked `ph-no-capture`: application records and forms, profile view/form, person cards, employer job and company forms, application lists. Typed values are never sent.
 - Privacy page states what is sent when analytics is enabled.
+- Read only `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` by name. The first production build passed `import.meta.env` as a whole, so Vite inlined all Vercel system variables (Git author name/login, deployment and project IDs) into the public bundle; fixed 2026-11-29.
 
 ## Acceptance criteria
 

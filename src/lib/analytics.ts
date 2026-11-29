@@ -19,8 +19,17 @@ export function analyticsConfig(env: Record<string, string | boolean | undefined
   return { key, host };
 }
 
+/**
+ * Only these two variables are read. Referencing `import.meta.env` as a whole would make Vite
+ * inline every VITE_* value, including hosting system variables such as Git author details.
+ */
+const buildEnv = {
+  VITE_POSTHOG_KEY: import.meta.env.VITE_POSTHOG_KEY as string | undefined,
+  VITE_POSTHOG_HOST: import.meta.env.VITE_POSTHOG_HOST as string | undefined,
+};
+
 /** Whether this build reports page views and clicks (used by the privacy page). */
-export const analyticsEnabled = analyticsConfig(import.meta.env) !== null;
+export const analyticsEnabled = analyticsConfig(buildEnv) !== null;
 
 type Client = (typeof import("posthog-js/dist/module.no-external"))["posthog"];
 let client: Promise<Client> | null = null;
@@ -41,9 +50,7 @@ export function trackPageview(routePath: string) {
   );
 }
 
-export function startAnalytics(
-  env: Record<string, string | boolean | undefined> = import.meta.env,
-) {
+export function startAnalytics(env: Record<string, string | boolean | undefined> = buildEnv) {
   const config = analyticsConfig(env);
   if (!config || client) return;
   client = import("posthog-js/dist/module.no-external").then(({ posthog }) => {
