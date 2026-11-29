@@ -8,7 +8,8 @@ Owner and incident contact: the project owner, reachable through the course chan
 
 1. Commit the version to publish; the working tree must be clean.
 2. Run `./scripts/verify` and record the result. Browser journeys need Playwright Chromium; if it is not provisioned, report that instead of claiming the gate passed.
-3. Vercel builds from Git with `vercel.json`: `npm ci`, `npm run build`, output `dist/`. Node.js comes from `package.json` `engines` (24–26; `.nvmrc` pins 24 locally).
+3. Go through [release pitfalls](learnings/release-pitfalls.md): checks for mistakes that already happened here (leaked build variables, secrets, line endings, analytics privacy, deployed version).
+4. Vercel builds from Git with `vercel.json`: `npm ci`, `npm run build`, output `dist/`. Node.js comes from `package.json` `engines` (24–26; `.nvmrc` pins 24 locally).
 
 ## Smoke check right after publishing
 
