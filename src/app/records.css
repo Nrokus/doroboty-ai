@@ -207,7 +207,7 @@
 .record-stage {
   padding: 3px 12px;
   border-radius: 18px;
-  background: #ffe0f7;
+  background: #fff;
 }
 .record-stage:focus {
   outline: 2px solid var(--gui-focus);
@@ -381,6 +381,9 @@
   font-size: 16px;
   line-height: 1.45;
 }
+.contribution-split dd::first-letter {
+  text-transform: uppercase;
+}
 .contribution-quote {
   margin: 12px 0 0;
   padding-left: 16px;
@@ -428,6 +431,14 @@
 .application-card {
   padding: 20px 24px;
 }
+.application-card-name {
+  min-width: 0;
+  color: var(--gui-link);
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
 .application-card-meta {
   display: flex;
   flex-wrap: wrap;
@@ -462,5 +473,17 @@
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .application-card {
+    padding: 18px;
+  }
+  .application-card-name {
+    font-size: 26px;
+  }
+  .workspace:has(.application-search) .topbar {
+    min-height: 44px;
+    padding-block: 8px;
   }
 }

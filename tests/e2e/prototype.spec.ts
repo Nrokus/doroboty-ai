@@ -172,7 +172,7 @@ for (const path of ["/#/pokaz", "/"])
     );
     const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(accessibility.violations).toEqual([]);
-    await page.getByRole("link", { name: "sprawdź cytat w aplikacji Jakuba" }).click();
+    await page.getByRole("link", { name: "Sprawdź cytat w aplikacji Jakuba" }).click();
     await expect(page.locator("mark")).toContainText("Sam przeprowadziłem rozmowy");
   });
 test("the first two candidates can be compared without scrolling on a laptop", async ({ page }) => {

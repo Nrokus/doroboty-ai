@@ -444,12 +444,12 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       )}
       {employer && params.has("pokaz") && (
         <div role="status" className="prototype-notice demo-notice">
-          <strong>Jesteś w roli rekruterki Karoliny.</strong> Natalia i Jakub mają prawie ten sam
-          Match Score. Porównaj ich wkład własny i wkład zespołu, a potem{" "}
+          <strong>Jesteś rekruterką Karoliną.</strong> Porównaj Natalię i Jakuba: podobny Match
+          Score, inny wkład.{" "}
           <Link className="underline" to="/app/kandydaci/application-jakub">
-            sprawdź cytat w aplikacji Jakuba
+            Sprawdź cytat w aplikacji Jakuba
           </Link>
-          . Zdania są przygotowane ręcznie, nie tworzy ich model AI.
+          . Przykłady przygotowane ręcznie, bez AI.
         </div>
       )}
       <div className="application-search">
@@ -463,7 +463,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
             <article className={`prototype-panel application-card ${NO_CAPTURE}`} key={a.id}>
               <div className="flex items-start justify-between gap-4">
                 <Link
-                  className="min-w-0 text-xl font-semibold text-[var(--gui-link)]"
+                  className="application-card-name"
                   to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
                 >
                   {employer ? a.candidateName : a.jobTitle}

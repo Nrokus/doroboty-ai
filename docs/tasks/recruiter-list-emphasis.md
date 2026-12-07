@@ -19,3 +19,7 @@ Existing Poster People colors, radii and primitives only; no new tokens. All can
 ## Evidence (2026-12-07, Windows 11, system Chrome)
 
 Passed: format check, lint, typecheck, 38 unit tests, build and 37 browser tests, including the new comparison test. The two "same local PDF" tests fail only on system Chrome (known local limit). `design-system:check` was not run (needs Node 24). Screenshots reviewed at 1280x900 and 390 px.
+
+## Follow-up (2026-12-08)
+
+Stage pills no longer use pale pink, so on recruiter records it marks only the candidate's own part. Candidate names use the display face; sentences start with a capital (CSS only, data unchanged); the reviewer hint is shorter and the top bar lower on phones. Match Score is deliberately unchanged: the planned A/B test varies only the contribution sentence.
