@@ -338,62 +338,6 @@
   background: var(--gui-canvas);
 }
 
-/* Contribution sentence (employer only): prepared scenario data, see docs/tasks/contribution-sentence.md.
-   One contoured pair: the candidate's own part on pale pink, the team's part on white. The cells
-   sit side by side where there is room and stack otherwise. */
-.contribution {
-  margin-top: 16px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.contribution-split {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 1px;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--foreground);
-  border-radius: 18px;
-  background: var(--foreground);
-}
-.contribution-split > div {
-  padding: 12px 18px 14px;
-  background: #fff;
-}
-.contribution-split > .contribution-own {
-  background: #ffe0f7;
-}
-.contribution-split dt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.6;
-}
-.contribution-split dt svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-.contribution-split dd {
-  margin: 2px 0 0;
-  font-size: 16px;
-  line-height: 1.45;
-}
-.contribution-split dd::first-letter {
-  text-transform: uppercase;
-}
-.contribution-quote {
-  margin: 12px 0 0;
-  padding-left: 16px;
-  border-left: 3px solid var(--gui-text);
-}
-.contribution-quote p {
-  font-size: 14px;
-  line-height: 1.65;
-}
-.contribution-quote footer,
 .contribution-empty {
   color: var(--gui-text-muted);
   font-size: 13px;
@@ -420,11 +364,6 @@
 .record-reading .contribution-block .contribution-empty {
   font-size: 13px;
   line-height: 1.6;
-}
-.contribution-mark {
-  padding: 2px 0;
-  background: var(--gui-match-yellow);
-  color: var(--gui-text);
 }
 
 /* Application list card: compact, so a recruiter can compare neighbours without scrolling. */

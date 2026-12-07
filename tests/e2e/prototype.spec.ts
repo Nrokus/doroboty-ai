@@ -173,7 +173,7 @@ for (const path of ["/#/pokaz", "/"])
     const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(accessibility.violations).toEqual([]);
     await page.getByRole("link", { name: "Sprawdź cytat w aplikacji Jakuba" }).click();
-    await expect(page.locator("mark")).toContainText("Sam przeprowadziłem rozmowy");
+    await expect(page.locator("mark[data-part=own]")).toContainText("Sam przeprowadziłem rozmowy");
   });
 test("the first two candidates can be compared without scrolling on a laptop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -188,6 +188,104 @@ test("the first two candidates can be compared without scrolling on a laptop", a
   await page.getByRole("link", { name: "Zobacz aplikację: Jakub Wrona", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Jakub Wrona", exact: true })).toBeVisible();
 });
+for (const width of [1280, 390, 320])
+  test(`a recruiter picks and compares candidates at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/#/pokaz");
+    const bar = page.getByRole("region", { name: "Porównanie kandydatów", exact: true });
+    await page.getByRole("checkbox", { name: "Natalia Sowa" }).check();
+    await expect(bar).toContainText("Dodaj jeszcze jedną");
+    await expect(bar.getByRole("link")).toHaveCount(0);
+    await page.getByRole("checkbox", { name: "Jakub Wrona" }).check();
+    await page.getByRole("checkbox", { name: "Piotr Lis" }).check();
+    await expect(page.getByRole("checkbox", { name: "Marek Nowak" })).toBeDisabled();
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    await bar.getByRole("link", { name: "Porównaj wybrane", exact: true }).click();
+    const columns = page.locator(".compare-column");
+    await expect(columns).toHaveCount(3);
+    await expect(columns.nth(2)).toContainText("Brak zdania o roli");
+    const tops = await page
+      .locator(".compare-own")
+      .evaluateAll((items) => items.map((x) => Math.round(x.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(width > 700 ? 1 : 3);
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("main, main *")].every((element) => {
+          const rect = element.getBoundingClientRect();
+          return !rect.width || (rect.left >= -1 && rect.right <= innerWidth + 1);
+        }),
+      ),
+    ).toBe(true);
+    const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(accessibility.violations).toEqual([]);
+    await page.getByRole("main").getByRole("link", { name: "Kandydaci", exact: true }).click();
+    await expect(page.getByRole("checkbox", { name: "Natalia Sowa" })).toBeChecked();
+    await bar.getByRole("button", { name: "Wyczyść", exact: true }).click();
+    await expect(bar).toHaveCount(0);
+  });
+test("comparison hides other companies and needs two candidates", async ({ page }) => {
+  await choose(page, "Tomasz Zieliński");
+  await page.goto("/#/app/kandydaci/porownaj?ids=application-natalia,application-jakub");
+  await expect(page.getByText("Natalia Sowa")).toHaveCount(0);
+  await expect(page.getByText("Wybierz na liście co najmniej dwie osoby")).toBeVisible();
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app/kandydaci/porownaj?ids=application-natalia,application-natalia,brak");
+  await expect(page.getByText("Wybierz na liście co najmniej dwie osoby")).toBeVisible();
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/app/kandydaci/porownaj?ids=application-natalia,application-jakub");
+  await expect(page.getByText("Ten widok jest dostępny dla pracodawcy.")).toBeVisible();
+});
+test("each contribution part points at its own quote by mouse and keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#/pokaz");
+  await page.getByRole("link", { name: "Zobacz aplikację: Jakub Wrona", exact: true }).click();
+  const answer = page.locator(".record-answer");
+  await page.locator(".contribution-team").hover();
+  await expect(answer).toHaveAttribute("data-active", "team");
+  await page.locator("h1").hover();
+  await expect(answer).not.toHaveAttribute("data-active");
+  await page.getByRole("button", { name: "Pokaż w odpowiedzi: Wkład własny" }).focus();
+  await page.keyboard.press("Enter");
+  const own = page.locator("mark[data-part=own]");
+  await expect(own).toBeFocused();
+  await expect(own).toContainText("Sam przeprowadziłem");
+  await expect(page.locator("mark[data-part=team]")).toHaveText(
+    "Model i integrację zbudował zespół inżynierów.",
+  );
+  const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+test("the decision stays in view and confirms the saved stage", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#/pokaz");
+  await page.getByRole("link", { name: "Zobacz aplikację: Jakub Wrona", exact: true }).click();
+  const decision = page.getByRole("button", { name: "W przeglądzie", exact: true });
+  await expect(decision).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect(decision).toBeInViewport({ ratio: 1 });
+  await decision.click();
+  await expect(page.getByText("Zapisano etap: W przeglądzie.", { exact: true })).toBeVisible();
+});
+for (const width of [1280, 320])
+  test(`the homepage choice reveals both contributions at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const choice = page.getByRole("region", { name: "Kogo zaprosisz na rozmowę?" });
+    await expect(choice.getByText("Wkład własny")).toHaveCount(0);
+    await choice.getByRole("button", { name: "Wybieram: Natalia Sowa" }).click();
+    await expect(choice.getByText("Wkład własny")).toHaveCount(2);
+    await expect(choice.getByRole("button", { name: "Twój wybór: Natalia Sowa" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(accessibility.violations).toEqual([]);
+    await choice.getByRole("link", { name: "Zobacz kandydatów" }).click();
+    await expect(page).toHaveURL(/kandydaci\?pokaz/);
+  });
 test("the demo link keeps the visitor's own saved changes", async ({ page }) => {
   await page.goto("/");
   const own = initialState();

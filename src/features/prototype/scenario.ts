@@ -39,6 +39,7 @@ const prepared: Prepared[] = [
       team: "priorytety i zakres wdrożenia ustalał product lead.",
       quote:
         "Uczestniczyłam w warsztatach z użytkownikami i przygotowałam prezentację wyników dla zarządu. Priorytety i zakres wdrożenia ustalał product lead.",
+      teamQuote: "Priorytety i zakres wdrożenia ustalał product lead.",
     },
     at: "2026-11-03T10:15:00.000Z",
   },
@@ -60,6 +61,7 @@ const prepared: Prepared[] = [
       team: "model i integrację zbudował zespół inżynierów.",
       quote:
         "Sam przeprowadziłem rozmowy z użytkownikami, ustaliłem kryteria oceny wyników i zdecydowałem o kolejności wdrożenia. Model i integrację zbudował zespół inżynierów.",
+      teamQuote: "Model i integrację zbudował zespół inżynierów.",
     },
     at: "2026-11-03T12:40:00.000Z",
   },
@@ -137,7 +139,6 @@ export const DEMO_PERSON_ID = "employer-brightlabs";
  */
 export function withContributionScenario(state: State): State {
   const scenario = contributionScenario();
-  const sentence = scenario.applications.find((x) => x.id === "application-example");
   const missing = scenario.applications.filter(
     (x) =>
       !state.applications.some(
@@ -152,11 +153,13 @@ export function withContributionScenario(state: State): State {
     ],
     applications: [
       ...missing,
-      ...state.applications.map((x) =>
-        x.id === sentence?.id && !x.contribution && x.answer === sentence.answer
-          ? { ...x, contribution: sentence.contribution }
-          : x,
-      ),
+      ...state.applications.map((x) => {
+        const source = scenario.applications.find((y) => y.id === x.id);
+        // Only an unedited prepared application gets the current prepared sentence.
+        return source?.contribution && x.answer === source.answer
+          ? { ...x, contribution: source.contribution }
+          : x;
+      }),
     ],
   };
   const parsed = stateSchema.safeParse(next);

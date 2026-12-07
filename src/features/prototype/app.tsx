@@ -20,6 +20,7 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { ComparePage } from "./compare";
 function AppRoutes() {
   return (
     <Routes>
@@ -126,6 +127,14 @@ function AppRoutes() {
           element={
             <RequireRole role="employer">
               <ApplicationsPage employer />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/kandydaci/porownaj"
+          element={
+            <RequireRole role="employer">
+              <ComparePage />
             </RequireRole>
           }
         />

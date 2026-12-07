@@ -1,9 +1,11 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import { BackLink } from "@/components/back-link";
 import { NO_CAPTURE } from "@/lib/analytics";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
-import { ContributionSentence, splitAtQuote } from "./contribution";
+import { CandidateAvatar } from "./candidate-avatar";
+import { ContributionSentence } from "./contribution";
+import { splitAtQuote, type ContributionPart } from "./contribution-quote";
 import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { stageLabels, type Application, type Stage } from "./model";
@@ -21,7 +23,7 @@ export function ApplicationRecord({
   audience,
   history,
   statusRef,
-  children,
+  decision,
   footer,
 }: {
   application: Pick<
@@ -40,7 +42,8 @@ export function ApplicationRecord({
   audience: "candidate" | "employer";
   history: RecordEvent[];
   statusRef?: Ref<HTMLSpanElement>;
-  children?: ReactNode;
+  /** Employer actions, shown beside the materials so they stay in view while reading. */
+  decision?: ReactNode;
   footer?: ReactNode;
 }) {
   const candidate = audience === "candidate";
@@ -49,8 +52,16 @@ export function ApplicationRecord({
   const submitted = history[0];
   // The contribution sentence is an employer-only reading aid; candidates never see it.
   const marked = candidate ? null : splitAtQuote(application.answer, application.contribution);
+  const [active, setActive] = useState<ContributionPart | null>(null);
+  const answerRef = useRef<HTMLParagraphElement>(null);
+  function show(part: ContributionPart) {
+    setActive(part);
+    const target = answerRef.current?.querySelector<HTMLElement>(`[data-part="${part}"]`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+  }
   return (
-    <article className={`recruiting-record ${NO_CAPTURE}`}>
+    <article className={`recruiting-record ${NO_CAPTURE}`} data-audience={audience}>
       <header className="recruiting-header">
         <nav aria-label="Ścieżka nawigacji" className="record-breadcrumb">
           <BackLink to={candidate ? "/app/aplikacje" : "/app/kandydaci"}>
@@ -59,7 +70,10 @@ export function ApplicationRecord({
           <span aria-hidden="true">/</span>
           <span aria-current="page">{title}</span>
         </nav>
-        <h1>{title}</h1>
+        <div className="record-title">
+          {!candidate && <CandidateAvatar name={title} />}
+          <h1>{title}</h1>
+        </div>
         <div className="record-meta">
           <span>
             {context} · {companyName}
@@ -88,7 +102,12 @@ export function ApplicationRecord({
                   {!candidate && (
                     <section className="contribution-block" aria-labelledby="contribution-heading">
                       <h3 id="contribution-heading">Rola w opisanym projekcie</h3>
-                      <ContributionSentence contribution={application.contribution} />
+                      <ContributionSentence
+                        contribution={application.contribution}
+                        active={active}
+                        onActivate={setActive}
+                        onShow={show}
+                      />
                       <p className="record-caption">
                         Przygotowany przykład, a nie wynik modelu AI. Dotyczy projektu opisanego w
                         tej aplikacji. Match Score pozostaje bez zmian.
@@ -98,10 +117,21 @@ export function ApplicationRecord({
                   )}
                   <h3>Przesłana aplikacja</h3>
                   {marked ? (
-                    <p>
-                      {marked.before}
-                      <mark className="contribution-mark">{marked.quote}</mark>
-                      {marked.after}
+                    <p ref={answerRef} className="record-answer" data-active={active ?? undefined}>
+                      {marked.map((segment, index) =>
+                        segment.part ? (
+                          <mark
+                            key={index}
+                            className="contribution-mark"
+                            data-part={segment.part}
+                            tabIndex={-1}
+                          >
+                            {segment.text}
+                          </mark>
+                        ) : (
+                          segment.text
+                        ),
+                      )}
                     </p>
                   ) : (
                     <p>{application.answer}</p>
@@ -126,9 +156,8 @@ export function ApplicationRecord({
             },
           ]}
           footer={footer}
-        >
-          {children}
-        </RecordSheet>
+        />
+        {decision}
         <aside className="recruiting-margin" aria-label="Historia i podsumowanie">
           <section aria-labelledby="process-heading">
             <h2 id="process-heading">Historia procesu</h2>

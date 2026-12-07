@@ -14,6 +14,8 @@ import { currentPerson, publishedJobs, stageLabels, MIN_APPLICATION_ANSWER_LENGT
 import { PageTitle, Empty, NotFound, Notice } from "./shell";
 import { CvAttachment } from "./cv-attachment";
 import { NO_CAPTURE } from "@/lib/analytics";
+import { CandidateAvatar } from "./candidate-avatar";
+import { comparePath, MAX_COMPARED, parseCompared } from "./compare-selection";
 import { ContributionSentence } from "./contribution";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
@@ -427,6 +429,11 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
   const [params] = useSearchParams();
+  const [compared, setCompared] = useState(() =>
+    parseCompared(params.get("wybrane")).filter((id) =>
+      state.applications.some((x) => x.id === id && x.companyId === person.companyId),
+    ),
+  );
   const applications = state.applications.filter(
     (x) =>
       (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
@@ -444,10 +451,17 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       )}
       {employer && params.has("pokaz") && (
         <div role="status" className="prototype-notice demo-notice">
-          <strong>Jesteś rekruterką Karoliną.</strong> Porównaj Natalię i Jakuba: podobny Match
-          Score, inny wkład.{" "}
+          <strong>Jesteś rekruterką Karoliną.</strong> Natalia i Jakub mają podobny Match Score, ale
+          inny wkład.{" "}
+          <Link
+            className="underline"
+            to={comparePath(["application-natalia", "application-jakub"])}
+          >
+            Porównaj ich obok siebie
+          </Link>{" "}
+          albo{" "}
           <Link className="underline" to="/app/kandydaci/application-jakub">
-            Sprawdź cytat w aplikacji Jakuba
+            sprawdź cytat w aplikacji Jakuba
           </Link>
           . Przykłady przygotowane ręcznie, bez AI.
         </div>
@@ -461,28 +475,49 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         {applications.length ? (
           applications.map((a) => (
             <article className={`prototype-panel application-card ${NO_CAPTURE}`} key={a.id}>
-              <div className="flex items-start justify-between gap-4">
-                <Link
-                  className="application-card-name"
-                  to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                >
-                  {employer ? a.candidateName : a.jobTitle}
-                </Link>
+              <div className="application-card-head">
+                <div className="application-card-person">
+                  {employer && <CandidateAvatar name={a.candidateName} />}
+                  <div className="min-w-0">
+                    <Link
+                      className="application-card-name"
+                      to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
+                    >
+                      {employer ? a.candidateName : a.jobTitle}
+                    </Link>
+                    <div className="application-card-meta">
+                      <span className="text-muted-foreground">
+                        {employer
+                          ? a.jobTitle
+                          : state.companies.find((x) => x.id === a.companyId)?.name}
+                      </span>
+                      <span className="record-stage">{stageLabels[a.stage]}</span>
+                    </div>
+                  </div>
+                </div>
                 <span className="shrink-0">
                   <MatchScore score={a.score} />
                 </span>
-              </div>
-              <div className="application-card-meta">
-                <span className="text-muted-foreground">
-                  {employer ? a.jobTitle : state.companies.find((x) => x.id === a.companyId)?.name}
-                </span>
-                <span className="record-stage">{stageLabels[a.stage]}</span>
               </div>
               {employer && (
                 <>
                   <ContributionSentence contribution={a.contribution} />
                   <div className="application-card-footer">
                     <p className="text-muted-foreground">{a.summary}</p>
+                    <label className="compare-pick">
+                      <Checkbox
+                        checked={compared.includes(a.id)}
+                        disabled={!compared.includes(a.id) && compared.length >= MAX_COMPARED}
+                        onCheckedChange={(checked) =>
+                          setCompared((ids) =>
+                            checked === true ? [...ids, a.id] : ids.filter((id) => id !== a.id),
+                          )
+                        }
+                      />
+                      <span>
+                        Porównaj <span className="sr-only">{a.candidateName}</span>
+                      </span>
+                    </label>
                     <Link
                       className={buttonVariants({ variant: "outline" })}
                       to={`/app/kandydaci/${a.id}`}
@@ -499,6 +534,25 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <Empty>Brak aplikacji spełniających kryteria.</Empty>
         )}
       </div>
+      {employer && compared.length > 0 && (
+        <section className="compare-bar" aria-label="Porównanie kandydatów">
+          <p role="status">
+            {compared.length < 2
+              ? "Wybrano 1 osobę. Dodaj jeszcze jedną."
+              : `Wybrano ${compared.length} osoby (najwięcej ${MAX_COMPARED}).`}
+          </p>
+          <div>
+            <Button variant="outline" onClick={() => setCompared([])}>
+              Wyczyść
+            </Button>
+            {compared.length >= 2 && (
+              <Link className={buttonVariants()} to={comparePath(compared)}>
+                Porównaj wybrane
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

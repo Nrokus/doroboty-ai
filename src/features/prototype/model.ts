@@ -114,6 +114,8 @@ export const contributionSchema = z.discriminatedUnion("status", [
     own: shortText,
     team: z.string().trim().max(200),
     quote: text.min(5),
+    /** The part of the quote about the team; the rest of the quote is the own part. */
+    teamQuote: text.min(5).optional(),
   }),
   z.object({ status: z.literal("none") }),
 ]);
@@ -187,6 +189,12 @@ export const stateSchema = z
       keys.add(key);
       if (a.contribution?.status === "found" && !a.answer.includes(a.contribution.quote))
         problem("Contribution quote is not part of the answer");
+      if (
+        a.contribution?.status === "found" &&
+        a.contribution.teamQuote &&
+        !a.contribution.quote.includes(a.contribution.teamQuote)
+      )
+        problem("Team quote is not part of the contribution quote");
       if (a.events[0]?.stage !== "submitted" || a.events.at(-1)?.stage !== a.stage)
         problem("Invalid application history");
       for (let i = 1; i < a.events.length; i++) {

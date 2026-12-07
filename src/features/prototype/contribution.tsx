@@ -1,16 +1,22 @@
 import { UserRound, Users } from "lucide-react";
 import type { Contribution } from "./model";
+import type { ContributionPart } from "./contribution-quote";
 
 /**
  * Employer-only sentence about the candidate's role in the project described in the application.
  * It renders prepared scenario data. It never derives a split from free text.
+ * With `onShow`, each part that has its own quote can point at it in the answer.
  */
 export function ContributionSentence({
   contribution,
-  showQuote = false,
+  active = null,
+  onActivate,
+  onShow,
 }: {
   contribution: Contribution | undefined;
-  showQuote?: boolean;
+  active?: ContributionPart | null;
+  onActivate?: (part: ContributionPart | null) => void;
+  onShow?: (part: ContributionPart) => void;
 }) {
   if (!contribution)
     return (
@@ -24,42 +30,53 @@ export function ContributionSentence({
         W odpowiedzi nie ma zdania o konkretnej roli kandydata w projekcie.
       </p>
     );
+  const parts = [
+    {
+      part: "own" as const,
+      label: "Wkład własny",
+      Icon: UserRound,
+      text: contribution.own,
+      linked: !contribution.team || !!contribution.teamQuote,
+    },
+    {
+      part: "team" as const,
+      label: "Wkład zespołu",
+      Icon: Users,
+      text: contribution.team || "nie opisano w odpowiedzi.",
+      linked: !!contribution.teamQuote,
+    },
+  ];
   return (
     <div className="contribution">
       <dl className="contribution-split">
-        <div className="contribution-own">
-          <dt>
-            <UserRound aria-hidden="true" />
-            Wkład własny
-          </dt>
-          <dd>{contribution.own}</dd>
-        </div>
-        <div className="contribution-team">
-          <dt>
-            <Users aria-hidden="true" />
-            Wkład zespołu
-          </dt>
-          <dd>{contribution.team || "nie opisano w odpowiedzi."}</dd>
-        </div>
+        {parts.map(({ part, label, Icon, text, linked }) => (
+          <div
+            key={part}
+            className={`contribution-${part}`}
+            data-active={(linked && active === part) || undefined}
+            onMouseEnter={linked ? () => onActivate?.(part) : undefined}
+            onMouseLeave={linked ? () => onActivate?.(null) : undefined}
+          >
+            <dt>
+              <Icon aria-hidden="true" />
+              {label}
+            </dt>
+            <dd>
+              <span className="sentence">{text}</span>
+              {onShow && linked && (
+                <button
+                  type="button"
+                  className="contribution-show"
+                  aria-label={`Pokaż w odpowiedzi: ${label}`}
+                  onClick={() => onShow(part)}
+                >
+                  Pokaż w odpowiedzi
+                </button>
+              )}
+            </dd>
+          </div>
+        ))}
       </dl>
-      {showQuote && (
-        <blockquote className="contribution-quote">
-          <p>„{contribution.quote}”</p>
-          <footer>Cytat z odpowiedzi kandydata</footer>
-        </blockquote>
-      )}
     </div>
   );
-}
-
-/** Splits the answer around the supporting quote so the caller can mark it. */
-export function splitAtQuote(answer: string, contribution: Contribution | undefined) {
-  if (contribution?.status !== "found") return null;
-  const start = answer.indexOf(contribution.quote);
-  if (start < 0) return null;
-  return {
-    before: answer.slice(0, start),
-    quote: contribution.quote,
-    after: answer.slice(start + contribution.quote.length),
-  };
 }

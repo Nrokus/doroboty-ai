@@ -54,14 +54,19 @@ Validate keyboard tabs/focus, note retention, local PDF snapshot identity, custo
 
 ## ContributionSentence
 
-Owner: src/features/prototype/contribution.tsx; styles: src/app/records.css. Task: docs/tasks/contribution-sentence.md.
+Owner: src/features/prototype/contribution.tsx; answer segments: contribution-quote.ts; styles: src/app/recruiter.css. Task: docs/tasks/contribution-sentence.md.
 
-| Prop         | Contract                                                                                     |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| contribution | The application's optional prepared value: `found` (own, team, quote), `none`, or absent.    |
-| showQuote    | Boolean, default false. No caller sets it now; the record marks the quote inside the answer. |
+| Prop               | Contract                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| contribution       | The application's optional prepared value: `found` (own, team, quote, optional teamQuote), `none`, or absent. |
+| active, onActivate | Which part is highlighted, and hover changes. Optional.                                                       |
+| onShow             | Adds "Pokaż w odpowiedzi" to each part that has its own quote. Optional.                                      |
 
-Employer-only reading aid about the candidate's role in the project described in the application. It renders prepared scenario data and never derives a split from free text. `found` renders one contoured definition list with two labelled cells, side by side where each gets at least 240px and stacked otherwise: “Wkład własny” on pale pink, “Wkład zespołu” on white, both in ink text with a decorative icon; an empty team part reads “nie opisano w odpowiedzi.” `none` and absent each render their own explicit muted statement on paper. The labels carry the difference, not color. `splitAtQuote` lets ApplicationRecord mark the supporting sentences in the answer with the existing host yellow fact color; the record caption states that the sentence is a prepared example and that Match Score is unchanged. Do not show it to candidates, sort by it, or present it as a model result.
+Employer-only reading aid (plus a fictional homepage example). It renders prepared scenario data and never derives a split from free text. `found` renders two tinted cells without contours, side by side where each gets at least 220px: “Wkład własny” pale pink, “Wkład zespołu” paper; an empty team part reads “nie opisano w odpowiedzi.” `none` and absent render explicit muted statements. Labels carry the difference; color is supplementary. `splitAtQuote` lets ApplicationRecord mark the answer in matching colors; a save without `teamQuote` gets one neutral yellow mark, so the team's work is never shown as the candidate's. All candidates get the same emphasis. Do not show it to candidates, sort by it, or present it as a model result.
+
+## Recruiter decision and comparison
+
+ApplicationRecord's `decision` slot (RecruitingApplication only) is a white panel beside the materials: sticky above 950px, after the materials below it. It holds the note, allowed stage actions and a visible saved-stage status. ComparePage (src/features/prototype/compare.tsx) shows two or three of the company's applications in the chosen order with rows aligned by subgrid; columns stack at 700px and below. CandidateAvatar shows initials only: no photos or faces.
 
 ## MatchScore
 

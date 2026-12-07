@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { splitAtQuote } from "./contribution-quote";
 import { initialState, stateSchema, transition } from "./model";
 import { contributionScenario, DEMO_PERSON_ID, withContributionScenario } from "./scenario";
 import { parseState, serializeState } from "./storage";
@@ -44,6 +45,26 @@ describe("contribution sentence scenario", () => {
     expect(example.stage).toBe("reviewed");
     expect(example.contribution?.status).toBe("found");
     expect(withContributionScenario(next)).toEqual(next);
+  });
+
+  it("splits a marked answer into own and team parts without losing text", () => {
+    const { answer, contribution } = contributionScenario().applications.find(
+      (x) => x.id === "application-jakub",
+    )!;
+    const segments = splitAtQuote(answer, contribution)!;
+    expect(segments.map((x) => x.text).join("")).toBe(answer);
+    expect(segments.filter((x) => x.part).map((x) => x.part)).toEqual(["own", "team"]);
+    // An older save without the team quote must not present the team's work as the candidate's.
+    if (contribution?.status !== "found") throw new Error("Expected a prepared sentence");
+    const legacy = splitAtQuote(answer, { ...contribution, teamQuote: undefined })!;
+    expect(legacy.filter((x) => x.part).map((x) => x.part)).toEqual(["both"]);
+  });
+
+  it("rejects a team quote outside the contribution quote", () => {
+    const state = contributionScenario();
+    const target = state.applications.find((x) => x.id === "application-jakub")!;
+    if (target.contribution?.status === "found") target.contribution.teamQuote = "Inne zdanie.";
+    expect(() => stateSchema.parse(state)).toThrow();
   });
 
   it("rejects a quote that is not part of the answer", () => {

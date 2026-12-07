@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { HomeChoice } from "./home-choice";
 import { JobCard } from "@/features/jobs/job-card";
 import { usePrototype } from "./store";
 import { publishedJobs } from "./model";
@@ -69,6 +70,8 @@ export default function HomePage() {
           <img className="people-art" src={peopleArt} alt="Dwie osoby pracujące razem z laptopem" />
         </div>
       </section>
+
+      <HomeChoice />
 
       <section className="mx-auto max-w-[1360px] px-5 py-16 lg:px-8 lg:py-20">
         <p className="text-xs font-medium tracking-[var(--gui-tracking-xl)] text-muted-foreground">
