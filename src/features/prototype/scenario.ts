@@ -134,6 +134,29 @@ export function contributionScenario(): State {
 export const DEMO_PERSON_ID = "employer-brightlabs";
 
 /**
+ * Brings prepared sentences stored by an earlier version up to date, so a returning visitor sees
+ * the same parts and colors as a new one. Adds no records and leaves edited applications alone.
+ */
+export function refreshPreparedSentences(state: State): State {
+  const scenario = contributionScenario();
+  let changed = false;
+  const applications = state.applications.map((x) => {
+    const source = scenario.applications.find((y) => y.id === x.id)?.contribution;
+    const stored = x.contribution;
+    if (
+      source?.status !== "found" ||
+      stored?.status !== "found" ||
+      stored.quote !== source.quote ||
+      stored.teamQuote === source.teamQuote
+    )
+      return x;
+    changed = true;
+    return { ...x, contribution: source };
+  });
+  return changed ? { ...state, applications } : state;
+}
+
+/**
  * Adds whatever the prepared scenario is missing from an existing save, without removing or
  * changing the visitor's own data. An incompatible save is returned as it is.
  */

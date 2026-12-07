@@ -270,6 +270,21 @@ test("each contribution part points at its own quote by mouse and keyboard", asy
   const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(accessibility.violations).toEqual([]);
 });
+test("a save from an earlier version shows the same own and team marks", async ({ page }) => {
+  await page.goto("/#/pokaz");
+  await expect(page.getByRole("link", { name: "Jakub Wrona", exact: true })).toBeVisible();
+  await page.evaluate((key) => {
+    const state = JSON.parse(localStorage.getItem(key)!);
+    for (const a of state.applications) if (a.contribution) delete a.contribution.teamQuote;
+    localStorage.setItem(key, JSON.stringify(state));
+  }, STORAGE_KEY);
+  await page.goto("/?earlier#/app/kandydaci/application-jakub");
+  await expect(page.locator("mark[data-part=own]")).toHaveCSS(
+    "background-color",
+    "rgb(255, 228, 91)",
+  );
+  await expect(page.locator("mark[data-part=team]")).toHaveCount(1);
+});
 test("the decision stays in view and confirms the saved stage", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/#/pokaz");

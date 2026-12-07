@@ -29,6 +29,19 @@ describe("browser persistence and recovery", () => {
   it("starts a first visit with the prepared contribution sentences", () => {
     expect(readState(memory()).state).toEqual(contributionScenario());
   });
+  it("updates prepared sentences saved by an earlier version", () => {
+    const old = contributionScenario();
+    old.applications[0].stage = "reviewed";
+    old.applications[0].events.push({
+      stage: "reviewed",
+      at: "2026-11-05T10:00:00.000Z",
+      note: "Moja notatka",
+    });
+    const expected = structuredClone(old);
+    for (const a of old.applications)
+      if (a.contribution?.status === "found") delete a.contribution.teamQuote;
+    expect(readState(memory(serializeState(old))).state).toEqual(expected);
+  });
   it("protects incompatible/corrupt original saves", () => {
     for (const raw of ["{", JSON.stringify({ ...initialState(), version: 2 })]) {
       const storage = memory(raw);

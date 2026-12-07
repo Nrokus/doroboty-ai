@@ -13,6 +13,8 @@ Date: 2026-11-29. Source: Launch Inspector, Deploy Pilot and Event Scout (Vercel
 4. **Line endings.** On Windows with `core.autocrlf=true`, CRLF working files fail `format:check`. `.gitattributes` forces LF; if files still show as changed, delete them and check them out again.
 5. **Generated files in format checks.** The readiness report and local security-scan folders are generated; keep them in `.prettierignore`, never reformat them by hand.
 6. **Two open tabs overwrite each other.** A tab holding old state saved over newer localStorage data. The store adopts `storage` events (`src/features/prototype/store.tsx`), covered by the e2e test "a second open tab adopts saved changes". Any change to persistence must keep that test passing.
+   6a. **Returning visitors hold older saved data.** A new optional field (`teamQuote`) existed only for new visitors, so the owner's own browser showed an underlined quote instead of the new colors. Fresh-browser checks cannot see this.
+   - Check: whenever prepared data changes, open the page with a save from the previous version. Covered by the e2e test "a save from an earlier version shows the same own and team marks" and `refreshPreparedSentences`.
 7. **Stable IDs in FEATURES.md.** New entries reused existing IDs (OPS-10/11). Check uniqueness: `grep -oE '^\| [A-Z]+-[0-9]+' FEATURES.md | sort | uniq -d` must be empty.
 
 ## Analytics (PostHog)

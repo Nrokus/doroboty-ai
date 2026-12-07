@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { transition, type Action, type State } from "./model";
-import { contributionScenario, DEMO_PERSON_ID, withContributionScenario } from "./scenario";
+import {
+  contributionScenario,
+  DEMO_PERSON_ID,
+  refreshPreparedSentences,
+  withContributionScenario,
+} from "./scenario";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
@@ -63,7 +68,7 @@ function useStore() {
       if (event.key !== STORAGE_KEY || event.newValue === null) return;
       let next: State;
       try {
-        next = parseState(event.newValue);
+        next = refreshPreparedSentences(parseState(event.newValue));
       } catch {
         return; // An unreadable value from another tab never replaces this tab's state.
       }

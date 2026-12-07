@@ -1,5 +1,5 @@
 import { stateSchema, type State } from "./model";
-import { contributionScenario } from "./scenario";
+import { contributionScenario, refreshPreparedSentences } from "./scenario";
 export const STORAGE_KEY = "doroboty.prototype.v1";
 export const MAX_IMPORT_BYTES = 2_000_000;
 export interface StoragePort {
@@ -33,7 +33,7 @@ export function readState(storage: StoragePort | null) {
   try {
     raw = storage.getItem(STORAGE_KEY);
     return {
-      state: raw ? parseState(raw) : contributionScenario(),
+      state: raw ? refreshPreparedSentences(parseState(raw)) : contributionScenario(),
       issue: "",
       blocked: false,
       original: null,
