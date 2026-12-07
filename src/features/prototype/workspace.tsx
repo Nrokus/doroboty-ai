@@ -443,43 +443,54 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         </Notice>
       )}
       {employer && params.has("pokaz") && (
-        <Notice>
+        <div role="status" className="prototype-notice demo-notice">
           <strong>Jesteś w roli rekruterki Karoliny.</strong> Natalia i Jakub mają prawie ten sam
           Match Score. Porównaj ich wkład własny i wkład zespołu, a potem{" "}
           <Link className="underline" to="/app/kandydaci/application-jakub">
             sprawdź cytat w aplikacji Jakuba
           </Link>
           . Zdania są przygotowane ręcznie, nie tworzy ich model AI.
-        </Notice>
+        </div>
       )}
-      <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </Field>
-      <div className="mt-6 space-y-4">
+      <div className="application-search">
+        <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} />
+        </Field>
+      </div>
+      <div className="mt-4 space-y-4">
         {applications.length ? (
           applications.map((a) => (
-            <article className={`prototype-panel ${NO_CAPTURE}`} key={a.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                  >
-                    {employer ? a.candidateName : a.jobTitle}
-                  </Link>
-                  <p className="my-3 text-muted-foreground">
-                    {employer
-                      ? a.jobTitle
-                      : state.companies.find((x) => x.id === a.companyId)?.name}
-                  </p>
-                  <p>{stageLabels[a.stage]}</p>
-                </div>
-                <MatchScore score={a.score} />
+            <article className={`prototype-panel application-card ${NO_CAPTURE}`} key={a.id}>
+              <div className="flex items-start justify-between gap-4">
+                <Link
+                  className="min-w-0 text-xl font-semibold text-[var(--gui-link)]"
+                  to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
+                >
+                  {employer ? a.candidateName : a.jobTitle}
+                </Link>
+                <span className="shrink-0">
+                  <MatchScore score={a.score} />
+                </span>
+              </div>
+              <div className="application-card-meta">
+                <span className="text-muted-foreground">
+                  {employer ? a.jobTitle : state.companies.find((x) => x.id === a.companyId)?.name}
+                </span>
+                <span className="record-stage">{stageLabels[a.stage]}</span>
               </div>
               {employer && (
                 <>
                   <ContributionSentence contribution={a.contribution} />
-                  <p className="mt-4 text-muted-foreground">{a.summary}</p>
+                  <div className="application-card-footer">
+                    <p className="text-muted-foreground">{a.summary}</p>
+                    <Link
+                      className={buttonVariants({ variant: "outline" })}
+                      to={`/app/kandydaci/${a.id}`}
+                      aria-label={`Zobacz aplikację: ${a.candidateName}`}
+                    >
+                      Zobacz aplikację
+                    </Link>
+                  </div>
                 </>
               )}
             </article>

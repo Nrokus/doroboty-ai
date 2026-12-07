@@ -135,6 +135,8 @@ footer {
 }
 .workspace-label {
   padding-block: 24px;
+  border-block: 1px solid var(--foreground);
+  box-shadow: none;
 }
 .workspace-avatar {
   background: #ffe0f7;

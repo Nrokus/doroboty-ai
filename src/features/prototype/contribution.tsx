@@ -1,3 +1,4 @@
+import { UserRound, Users } from "lucide-react";
 import type { Contribution } from "./model";
 
 /**
@@ -27,11 +28,17 @@ export function ContributionSentence({
     <div className="contribution">
       <dl className="contribution-split">
         <div className="contribution-own">
-          <dt>Wkład własny</dt>
+          <dt>
+            <UserRound aria-hidden="true" />
+            Wkład własny
+          </dt>
           <dd>{contribution.own}</dd>
         </div>
         <div className="contribution-team">
-          <dt>Wkład zespołu</dt>
+          <dt>
+            <Users aria-hidden="true" />
+            Wkład zespołu
+          </dt>
           <dd>{contribution.team || "nie opisano w odpowiedzi."}</dd>
         </div>
       </dl>

@@ -175,6 +175,19 @@ for (const path of ["/#/pokaz", "/"])
     await page.getByRole("link", { name: "sprawdź cytat w aplikacji Jakuba" }).click();
     await expect(page.locator("mark")).toContainText("Sam przeprowadziłem rozmowy");
   });
+test("the first two candidates can be compared without scrolling on a laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#/pokaz");
+  for (const name of ["Natalia Sowa", "Jakub Wrona"]) {
+    const card = page.locator("article", { hasText: name });
+    await expect(card.locator(".contribution-split")).toBeInViewport({ ratio: 1 });
+    const own = (await card.locator(".contribution-own").boundingBox())!;
+    const team = (await card.locator(".contribution-team").boundingBox())!;
+    expect(team.y).toBe(own.y);
+  }
+  await page.getByRole("link", { name: "Zobacz aplikację: Jakub Wrona", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Jakub Wrona", exact: true })).toBeVisible();
+});
 test("the demo link keeps the visitor's own saved changes", async ({ page }) => {
   await page.goto("/");
   const own = initialState();
