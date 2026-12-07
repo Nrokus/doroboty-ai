@@ -3,7 +3,8 @@ import { initialState, stateSchema, type Contribution, type State } from "./mode
 /**
  * Prepared scenario for the contribution sentence: several applications to one job with
  * close Match Scores. Every value is synthetic scenario data; nothing is computed by a model.
- * The baseline scenario (initialState) stays unchanged; this one is loaded from settings.
+ * The baseline (initialState) stays unchanged; this scenario is what a first visit and a reset
+ * start from.
  */
 type Prepared = {
   id: string;
@@ -91,6 +92,7 @@ export function contributionScenario(): State {
     quote:
       "Poprowadziłem badania z użytkownikami i wdrożenie, które skróciło czas odpowiedzi o 25%.",
   };
+  const [example] = state.applications.splice(0);
   for (const item of prepared) {
     state.people.push({
       id: item.id,
@@ -121,5 +123,42 @@ export function contributionScenario(): State {
       events: [{ stage: "submitted", at: item.at, note: "" }],
     });
   }
+  // Highest example scores first, so the two applications worth comparing open the list.
+  state.applications.push(example);
   return stateSchema.parse(state);
+}
+
+/** The employer persona whose candidate list shows the contribution sentences. */
+export const DEMO_PERSON_ID = "employer-brightlabs";
+
+/**
+ * Adds whatever the prepared scenario is missing from an existing save, without removing or
+ * changing the visitor's own data. An incompatible save is returned as it is.
+ */
+export function withContributionScenario(state: State): State {
+  const scenario = contributionScenario();
+  const sentence = scenario.applications.find((x) => x.id === "application-example");
+  const missing = scenario.applications.filter(
+    (x) =>
+      !state.applications.some(
+        (y) => y.id === x.id || (y.candidateId === x.candidateId && y.jobId === x.jobId),
+      ),
+  );
+  const next = {
+    ...state,
+    people: [
+      ...state.people,
+      ...scenario.people.filter((x) => !state.people.some((y) => y.id === x.id)),
+    ],
+    applications: [
+      ...missing,
+      ...state.applications.map((x) =>
+        x.id === sentence?.id && !x.contribution && x.answer === sentence.answer
+          ? { ...x, contribution: sentence.contribution }
+          : x,
+      ),
+    ],
+  };
+  const parsed = stateSchema.safeParse(next);
+  return parsed.success ? parsed.data : state;
 }

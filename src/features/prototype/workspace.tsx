@@ -70,6 +70,16 @@ export function PersonPicker() {
     </section>
   );
 }
+/** One link for reviewers: opens the recruiter's candidate list with the prepared sentences. */
+export function DemoEntry() {
+  const { openDemo } = usePrototype();
+  const navigate = useNavigate();
+  const open = useRef(openDemo);
+  useEffect(() => {
+    if (open.current()) navigate("/app/kandydaci?pokaz", { replace: true });
+  }, [navigate]);
+  return <Empty>Otwieram prototyp…</Empty>;
+}
 export function RequireRole({
   role,
   children,
@@ -430,6 +440,16 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
       {params.has("wyslano") && (
         <Notice>
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
+        </Notice>
+      )}
+      {employer && params.has("pokaz") && (
+        <Notice>
+          <strong>Jesteś w roli rekruterki Karoliny.</strong> Natalia i Jakub mają prawie ten sam
+          Match Score. Porównaj ich wkład własny i wkład zespołu, a potem{" "}
+          <Link className="underline" to="/app/kandydaci/application-jakub">
+            sprawdź cytat w aplikacji Jakuba
+          </Link>
+          . Zdania są przygotowane ręcznie, nie tworzy ich model AI.
         </Notice>
       )}
       <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>

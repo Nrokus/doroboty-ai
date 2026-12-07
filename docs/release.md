@@ -15,7 +15,7 @@ Owner and incident contact: the project owner, reachable through the course chan
 
 Open the production URL in a fresh private window, then on a phone-width window (about 390 px):
 
-1. Home page loads with the illustration; no error screen.
+1. Home page loads with the illustration; no error screen. `/#/pokaz` opens the candidate list with the contribution sentences.
 2. `/#/oferty` lists jobs; open `AI Product Manager`.
 3. Choose `Anna Kowalska` on `/#/auth/sign-in`, apply to that job and confirm "Aplikacja została wysłana".
 4. Open the CV from the profile; the PDF opens or downloads.

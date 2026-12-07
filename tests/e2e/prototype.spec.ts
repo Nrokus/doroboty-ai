@@ -160,6 +160,35 @@ test("published job → saved offer/draft → submitted application → employer
   expect(errors).toEqual([]);
 });
 
+for (const path of ["/#/pokaz", "/"])
+  test(`a first visit from ${path} reaches the contribution sentences`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(path);
+    if (path === "/") await page.getByRole("link", { name: "Zobacz prototyp" }).click();
+    await expect(page).toHaveURL(/#\/app\/kandydaci\?pokaz/);
+    await expect(page.getByText("Wkład własny", { exact: true })).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    const accessibility = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    expect(accessibility.violations).toEqual([]);
+    await page.getByRole("link", { name: "sprawdź cytat w aplikacji Jakuba" }).click();
+    await expect(page.locator("mark")).toContainText("Sam przeprowadziłem rozmowy");
+  });
+test("the demo link keeps the visitor's own saved changes", async ({ page }) => {
+  await page.goto("/");
+  const own = initialState();
+  own.people[0].name = "Zmieniona Anna";
+  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
+    key: STORAGE_KEY,
+    raw: JSON.stringify(own),
+  });
+  await page.goto("/?fresh#/pokaz");
+  await expect(page.getByRole("link", { name: "Jakub Wrona", exact: true })).toBeVisible();
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
+  expect(saved.people[0].name).toBe("Zmieniona Anna");
+  expect(saved.applications).toHaveLength(4);
+});
 test("another company cannot see or change a candidate application", async ({ page }) => {
   await choose(page, "Tomasz Zieliński");
   await page.goto("/#/app/kandydaci");
@@ -181,7 +210,7 @@ test("a second open tab adopts saved changes instead of overwriting them", async
     (key) => JSON.parse(localStorage.getItem(key)!),
     STORAGE_KEY,
   );
-  expect(saved.applications).toHaveLength(2);
+  expect(saved.applications).toHaveLength(5);
   expect(saved.applications.at(-1)).toMatchObject({ candidateName: "Anna Kowalska" });
   // Each tab keeps its own selected person.
   await candidate.goto("/#/app/aplikacje");

@@ -8,6 +8,7 @@ import MethodologyPage from "./methodology";
 import { JobsPage, JobPage, CompanyPage } from "./marketplace";
 import {
   PersonPicker,
+  DemoEntry,
   RequireRole,
   WorkspaceHome,
   ProfilePage,
@@ -29,6 +30,7 @@ function AppRoutes() {
         <Route path="firmy/:slug" element={<CompanyPage />} />
         <Route path="metodologia" element={<MethodologyPage />} />
         <Route path="polityka-prywatnosci" element={<PrivacyPage />} />
+        <Route path="pokaz" element={<DemoEntry />} />
         <Route path="auth/:mode" element={<PersonPicker />} />
         <Route
           path="aplikuj/:slug"

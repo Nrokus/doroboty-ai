@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialState, stateSchema, transition } from "./model";
-import { contributionScenario } from "./scenario";
+import { contributionScenario, DEMO_PERSON_ID, withContributionScenario } from "./scenario";
 import { parseState, serializeState } from "./storage";
 
 describe("contribution sentence scenario", () => {
@@ -13,7 +13,10 @@ describe("contribution sentence scenario", () => {
     expect(scenario.applications.every((x) => x.jobId === job.id)).toBe(true);
     expect(scenario.applications.map((x) => x.score).sort()).toEqual([72, 81, 82, 83]);
     // Match Score of the existing example is untouched.
-    expect(scenario.applications[0].score).toBe(base.applications[0].score);
+    expect(scenario.applications.at(-1)).toMatchObject({
+      id: "application-example",
+      score: base.applications[0].score,
+    });
   });
 
   it("keeps every supporting quote inside the stored answer", () => {
@@ -22,6 +25,25 @@ describe("contribution sentence scenario", () => {
       expect(c).toBeDefined();
       if (c?.status === "found") expect(application.answer).toContain(c.quote);
     }
+  });
+
+  it("completes an older save without touching the visitor's own changes", () => {
+    const own = transition(
+      transition(initialState(), { type: "select_person", id: DEMO_PERSON_ID }),
+      { type: "stage", applicationId: "application-example", stage: "reviewed", note: "Moja" },
+    );
+    own.people[0].name = "Zmieniona Anna";
+    const next = withContributionScenario(own);
+    expect(next.applications.map((x) => x.id).sort()).toEqual(
+      contributionScenario()
+        .applications.map((x) => x.id)
+        .sort(),
+    );
+    expect(next.people[0].name).toBe("Zmieniona Anna");
+    const example = next.applications.find((x) => x.id === "application-example")!;
+    expect(example.stage).toBe("reviewed");
+    expect(example.contribution?.status).toBe("found");
+    expect(withContributionScenario(next)).toEqual(next);
   });
 
   it("rejects a quote that is not part of the answer", () => {

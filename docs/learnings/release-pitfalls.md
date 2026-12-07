@@ -26,7 +26,7 @@ Date: 2026-11-29. Source: Launch Inspector, Deploy Pilot and Event Scout (Vercel
 
 12. **Is production the version you checked?** Compare the asset names in the production `index.html` with a local build of the same commit and the same `VITE_POSTHOG_*` values. A different hash means different code or different variables. After changing a Vercel variable, a redeploy is required.
 13. **Inspect what the bundle really contains.** `curl <production>/assets/index-*.js | grep -oE 'VITE_[A-Z_]+:"[^"]{0,80}"'` should list only `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST`.
-14. **Smoke assertions follow behavior, not old messages.** Resetting the scenario logs the persona out; assert localStorage state (`activePersonId` null, one application) rather than a message that is no longer shown.
+14. **Smoke assertions follow behavior, not old messages.** Resetting the scenario logs the persona out; assert localStorage state (`activePersonId` null, four prepared applications) rather than a message that is no longer shown.
 15. **Known local limits, not regressions.** Two PDF e2e tests fail on system Chrome only because its PDF viewer requests `chrome://` and `chrome-extension://` resources; `design-system:check` needs Node 24. Report them as environment limits, never as a passed gate.
 
 ## Applies To

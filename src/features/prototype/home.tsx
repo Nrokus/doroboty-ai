@@ -46,9 +46,17 @@ export default function HomePage() {
               Wyselekcjonowane role, w których AI jest częścią odpowiedzialności, decyzji i wyniku
               pracy — nie dopiskiem w employer brandingu.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/oferty" className={buttonVariants({ size: "lg" })}>
-                Zobacz oferty <ArrowRight />
+            <p className="mt-6 max-w-2xl">
+              <strong>Nowość dla rekruterów:</strong> sprawdź, co kandydat zrobił sam, a co zespół.
+            </p>
+            <div className="mt-4">
+              <Link to="/pokaz" className={buttonVariants({ size: "lg" })}>
+                Zobacz prototyp <ArrowRight />
+              </Link>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <Link to="/oferty" className={cn(buttonVariants({ size: "lg", variant: "outline" }))}>
+                Zobacz oferty
               </Link>
               <Link
                 to="/metodologia"

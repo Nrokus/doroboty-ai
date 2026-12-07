@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { initialState } from "./model";
+import { contributionScenario } from "./scenario";
 import {
   MAX_IMPORT_BYTES,
   parseState,
@@ -24,6 +25,9 @@ describe("browser persistence and recovery", () => {
     saveState(storage, s);
     expect(readState(storage).state).toEqual(s);
     expect(parseState(serializeState(s))).toEqual(s);
+  });
+  it("starts a first visit with the prepared contribution sentences", () => {
+    expect(readState(memory()).state).toEqual(contributionScenario());
   });
   it("protects incompatible/corrupt original saves", () => {
     for (const raw of ["{", JSON.stringify({ ...initialState(), version: 2 })]) {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { initialState, transition, type Action, type State } from "./model";
-import { contributionScenario } from "./scenario";
+import { transition, type Action, type State } from "./model";
+import { contributionScenario, DEMO_PERSON_ID, withContributionScenario } from "./scenario";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 function browserStorage(): StoragePort | null {
   try {
@@ -87,8 +87,11 @@ function useStore() {
     run,
     importState,
     clearError: () => setError(""),
-    reset: () => commit(initialState(), true),
-    loadContributionScenario: () => commit(contributionScenario(), true),
+    reset: () => commit(contributionScenario(), true),
+    openDemo: () => {
+      latest.current = withContributionScenario(latest.current);
+      return run({ type: "select_person", id: DEMO_PERSON_ID });
+    },
   };
 }
 type Store = ReturnType<typeof useStore>;

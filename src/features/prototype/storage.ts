@@ -1,4 +1,5 @@
-import { initialState, stateSchema, type State } from "./model";
+import { stateSchema, type State } from "./model";
+import { contributionScenario } from "./scenario";
 export const STORAGE_KEY = "doroboty.prototype.v1";
 export const MAX_IMPORT_BYTES = 2_000_000;
 export interface StoragePort {
@@ -22,7 +23,7 @@ export function serializeState(state: State) {
 export function readState(storage: StoragePort | null) {
   if (!storage)
     return {
-      state: initialState(),
+      state: contributionScenario(),
       issue:
         "Zapis w przeglądarce jest niedostępny. Zmiany zachowasz przez eksport w ustawieniach.",
       blocked: false,
@@ -32,14 +33,14 @@ export function readState(storage: StoragePort | null) {
   try {
     raw = storage.getItem(STORAGE_KEY);
     return {
-      state: raw ? parseState(raw) : initialState(),
+      state: raw ? parseState(raw) : contributionScenario(),
       issue: "",
       blocked: false,
       original: null,
     };
   } catch {
     return {
-      state: initialState(),
+      state: contributionScenario(),
       issue:
         "Nie udało się odczytać zapisu. Dotychczasowe dane nie zostaną nadpisane. Pobierz je w ustawieniach, a następnie zaimportuj poprawny plik lub zresetuj scenariusz.",
       blocked: true,
