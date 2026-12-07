@@ -13,7 +13,7 @@ The required visual direction for new and changed screens is the accepted **Post
 ## Implement in this app
 
 - Preserve the requested scope, React/TypeScript/Vite, hash routes, Base UI's `render` composition, Zod/local data operations and current application workflows.
-- Use local Geist Serif Regular for headings, paper/white/ink/pink roles, source contours and radii, complete title wrapping and responsive listing/offer composition.
+- Use local Geist Serif Regular for headings, paper/white/ink roles with the host yellow accent (owner decision, docs/tasks/ink-yellow-palette.md), source contours and radii, complete title wrapping and responsive listing/offer composition.
 - Adapt host tokens and existing primitives together. Do not paste the kit's global reset or vanilla controllers into React, substitute example data for product state, or create a parallel button/card library.
 - Keep docs/design-system/agent-kit unchanged as the reference; implement product UI in src/ and the host theme layer. Existing token names do not establish an alternative visual target.
 - Compare desktop/mobile evidence; test long content, missing salary/marks, keyboard focus, selection, dialogs and recovery. Run ./scripts/verify and report actual checks. The original kit report does not verify a new React screen.

@@ -223,6 +223,21 @@ for (const width of [1280, 390, 320])
     await bar.getByRole("button", { name: "Wyczyść", exact: true }).click();
     await expect(bar).toHaveCount(0);
   });
+test("primary actions stay readable in ink at rest and on hover", async ({ page }) => {
+  await page.goto("/");
+  const action = page.getByRole("link", { name: "Zobacz prototyp" });
+  await expect(action).toHaveCSS("background-color", "rgb(24, 24, 24)");
+  await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
+  await action.hover();
+  await expect(action).toHaveCSS("background-color", "rgb(51, 51, 51)");
+  await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.goto("/#/oferty");
+  const search = page.getByRole("button", { name: "Szukaj", exact: true });
+  await expect(search).toHaveCSS("background-color", "rgb(24, 24, 24)");
+  await expect(search).toHaveCSS("color", "rgb(255, 255, 255)");
+  await search.hover();
+  await expect(search).toHaveCSS("color", "rgb(255, 255, 255)");
+});
 test("comparison hides other companies and needs two candidates", async ({ page }) => {
   await choose(page, "Tomasz Zieliński");
   await page.goto("/#/app/kandydaci/porownaj?ids=application-natalia,application-jakub");

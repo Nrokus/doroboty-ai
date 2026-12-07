@@ -65,8 +65,8 @@ Useful starting roles when defining the host mapping:
 | -------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Page / work surface        | Paper #f4f4f0 / white #fff                                  | Map background/canvas and card/control surfaces, including direct --gui-* consumers  |
 | Text / contour             | Ink #181818, thin visible contour                           | Map foreground/text/border roles and component edges                                 |
-| Primary action / selection | Pink #ff90e8 / ink with white                               | Adapt button/control variants; salary is a separate fact role                        |
-| Salary / supporting fact   | Light pink #ffe0f7                                          | Keep noninteractive; do not repurpose it as a CTA or error color                     |
+| Primary action / selection | Host: ink with white; kit source: pink #ff90e8              | Adapt button/control variants; salary is a separate fact role                        |
+| Salary / supporting fact   | Host: warm neutral #ebe8df; kit source: light pink #ffe0f7  | Keep noninteractive; do not repurpose it as a CTA or error color                     |
 | Headings                   | Geist Serif Regular 400                                     | H1–H6, role-title typography and explicit display consumers; no synthetic serif bold |
 | Body / controls            | Arial, Helvetica, system sans                               | Map body/interface roles separately from headings                                    |
 | Shape                      | 10 / 18 / 24px source radii and documented local exceptions | Adapt component variants, not just the root radius                                   |
@@ -79,7 +79,7 @@ The [host catalog](HOST-COMPONENTS.md) maps actual React APIs and style owners. 
 
 ## Required visual and interaction decisions
 
-- Preserve the paper/white/ink/pink hierarchy, large rounded cards and restrained yellow illustration accents. The illustration supports people and context; it does not replace readable job facts or company identity.
+- Preserve the paper/white/ink hierarchy with the owner-approved yellow accent (2026-12-08, docs/tasks/ink-yellow-palette.md; it replaces the kit pink in the host only), large rounded cards and restrained yellow illustration accents. The illustration supports people and context; it does not replace readable job facts or company identity.
 - Use the actual type roles and wrapping rules. Listing titles are 28px base and 26px mobile, with the documented intermediate rules. Full role H1 is 64px base and 47px at <=700px. Long titles remain complete and increase height.
 - Desktop listing: filters beside results. Mobile: a compact filter trigger and modal. Desktop offer: readable content plus sticky conditions/actions; mobile: role header, conditions/actions, description and employer in that order.
 - Salary, currency, agreement basis and period stay together. Missing salary is explicit. Skill tags and salary facts are noninteractive. Categories are filter buttons, not fake tabs.

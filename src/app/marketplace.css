@@ -24,7 +24,10 @@
 .pp-search-submit {
   border: 1px solid var(--pp-ink);
   border-radius: 18px;
-  background: var(--pp-action);
+  background: var(--pp-ink);
+  color: white;
+  --control-hover-bg: var(--gui-neutral-9);
+  --control-hover-text: white;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;

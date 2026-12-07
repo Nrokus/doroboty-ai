@@ -450,7 +450,7 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
         </Notice>
       )}
       {employer && params.has("pokaz") && (
-        <div role="status" className="prototype-notice demo-notice">
+        <div role="status" className="prototype-notice">
           <strong>Jesteś rekruterką Karoliną.</strong> Natalia i Jakub mają podobny Match Score, ale
           inny wkład.{" "}
           <Link

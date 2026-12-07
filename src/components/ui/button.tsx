@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[var(--gui-color-1)] text-[var(--gui-text)] [--control-hover-bg:#ffacef] shadow-[var(--gui-edge-shadow)]",
+          "bg-[var(--gui-neutral-10)] text-[var(--gui-neutral-1)] [--control-hover-bg:var(--gui-neutral-9)] [--control-hover-text:var(--gui-neutral-1)] shadow-[var(--gui-edge-shadow)]",
         outline:
           "bg-white shadow-[var(--gui-edge-shadow)] text-[var(--gui-text)] [--control-hover-bg:var(--gui-color-1-transparent)] aria-expanded:bg-[var(--gui-neutral-3-transparent)]",
         secondary:

@@ -20,7 +20,7 @@
   background: var(--gui-neutral-3);
 }
 .contribution-split > .contribution-own {
-  background: #ffe0f7;
+  background: var(--gui-own);
 }
 .contribution-split > div[data-active] {
   outline: 2px solid var(--foreground);
@@ -67,11 +67,11 @@
 }
 .contribution-mark {
   padding: 2px 0;
-  background: var(--gui-match-yellow);
+  background: linear-gradient(transparent 85%, var(--gui-text) 85%);
   color: var(--gui-text);
 }
 .contribution-mark[data-part="own"] {
-  background: #ffc2f0;
+  background: var(--gui-own-mark);
 }
 .contribution-mark[data-part="team"] {
   background: #e3e0d6;
@@ -316,7 +316,7 @@
   line-height: 1.45;
 }
 .compare-own {
-  background: #ffe0f7;
+  background: var(--gui-own);
 }
 .compare-team {
   background: var(--gui-neutral-3);

@@ -402,10 +402,6 @@
   min-width: 0;
 }
 
-/* The reviewer hint stays white so pale pink marks only the candidate's own part. */
-.demo-notice {
-  background: #fff;
-}
 @media (min-width: 701px) {
   .application-search .field {
     display: grid;
